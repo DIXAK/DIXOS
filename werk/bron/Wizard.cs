@@ -28,22 +28,26 @@ static class Wizard
     public static bool Wacht()
     {
         bool klaar = false;
+        Taal.Lees(Kern.Gegevens);
         var f = Venster(460, 230);
         var s = Screen.PrimaryScreen.WorkingArea;
         f.StartPosition = FormStartPosition.Manual;
-        Tekst(f, "DIXOS wacht even", 24, 18, 420, 16, Color.White, true);
+        Tekst(f, Taal.T("DIXOS wacht even", "DIXOS is waiting"), 24, 18, 420, 16, Color.White, true);
         Tekst(
             f,
-            "Stel eerst rustig Windows 11 in. Ik verander nu niets.\nKlaar? "
-                + "Start dan de wizard en kies wat je wilt.",
+            Taal.T(
+                "Stel eerst rustig Windows 11 in. Ik verander nu niets.\nKlaar? "
+                    + "Start dan de wizard en kies wat je wilt.",
+                "Set up Windows 11 first. I am not changing anything yet.\nDone? "
+                    + "Then start the wizard and pick what you want."),
             24,
             58,
             420,
             10,
             GRIJS,
             false);
-        var start = Knop(f, "Start de wizard", 24, 150, 200, true);
-        var later = Knop(f, "Later", 236, 150, 110, false);
+        var start = Knop(f, Taal.T("Start de wizard", "Start the wizard"), 24, 150, 200, true);
+        var later = Knop(f, Taal.T("Later", "Later"), 236, 150, 110, false);
         later.Click += (a, b) => f.Close();
         start.Click += (a, b) =>
         {
@@ -72,6 +76,15 @@ static class Wizard
 
     public static Form Maak()
     {
+        Taal.Lees(Kern.Gegevens);
+        var f = Venster(760, Math.Min(900, (int)(Screen.PrimaryScreen.WorkingArea.Height / Schaal) - 60));
+        Vul(f, new Dictionary<string, bool>());
+        return f;
+    }
+
+    // Alles in het venster, in de gekozen taal; "gekozen" zijn de vinkjes van voor het wisselen
+    static void Vul(Form f, Dictionary<string, bool> gekozen)
+    {
         var inst = Lees();
         var alg = Vak(inst, "algemeen");
         Func<string, bool, bool> a = (n, d) =>
@@ -87,85 +100,85 @@ static class Wizard
         bool eerste = !File.Exists(Vooraf), mac = HeeftBalk;
         var groepen = new[]
         {
-            Tuple.Create("Schermen", new[]
+            Tuple.Create(Taal.T("Schermen", "Screens"), new[]
             {
                 V(
                     "groot",
-                    "Big Picture op je grote scherm",
-                    "Het console-achtige startscherm. Uit: je begint op je bureaublad.",
+                    Taal.T("Big Picture op je grote scherm", "Big Picture on your main monitor"),
+                    Taal.T("Het console-achtige startscherm. Uit: je begint op je bureaublad.", "The console-style home screen. Off: you start on your desktop."),
                     !a("startBureau", false)),
                 V(
                     "paneel",
-                    "Dashboard op je tweede scherm",
-                    "Weer, apps, muziek, geluid en schijven.",
+                    Taal.T("Dashboard op je tweede scherm", "Dashboard on your second monitor"),
+                    Taal.T("Weer, apps, muziek, geluid en schijven.", "Weather, apps, music, sound and drives."),
                     a("paneel", true)),
                 V(
                     "snel",
-                    "Snelknoppen op het dashboard",
-                    "Geluid, Delen, WhatsApp, Revolut en Mullvad.",
+                    Taal.T("Snelknoppen op het dashboard", "Quick buttons on the dashboard"),
+                    Taal.T("Geluid, Delen, WhatsApp, Revolut en Mullvad.", "Sound, Share, WhatsApp, Revolut and Mullvad."),
                     snel == null || !(snel.ContainsKey("uit") && snel["uit"] is bool && (bool)snel["uit"]))
             }),
-            Tuple.Create("Mac-gevoel", new[]
+            Tuple.Create(Taal.T("Mac-gevoel", "Mac feel"), new[]
             {
                 V(
                     "rond",
-                    "Rood, geel en groen op je vensters",
-                    "Ronde vensters met een Mac-titelbalk, ook in de Verkenner.",
+                    Taal.T("Rood, geel en groen op je vensters", "Red, yellow and green on your windows"),
+                    Taal.T("Ronde vensters met een Mac-titelbalk, ook in de Verkenner.", "Rounded windows with a Mac title bar, in Explorer too."),
                     a("rond", true)),
-                V("balk", "Mac-balk en dock (Seelen)", "De balk bovenin en het dock onderin.", true),
+                V("balk", Taal.T("Mac-balk en dock (Seelen)", "Mac menu bar and dock (Seelen)"), Taal.T("De balk bovenin en het dock onderin.", "The bar at the top and the dock at the bottom."), true),
                 V(
                     "taakbalk",
-                    "Windows-taakbalk helemaal verbergen",
-                    "De Windows-toets blijft gewoon werken.",
+                    Taal.T("Windows-taakbalk helemaal verbergen", "Hide the Windows taskbar completely"),
+                    Taal.T("De Windows-toets blijft gewoon werken.", "The Windows key keeps working."),
                     a("taakbalkWeg", mac)),
                 V(
                     "snap",
-                    "Windows-vensterindeling uit",
-                    "Het vakjesmenu dat bij de bovenrand opduikt.",
+                    Taal.T("Windows-vensterindeling uit", "Turn off Windows snap layouts"),
+                    Taal.T("Het vakjesmenu dat bij de bovenrand opduikt.", "The grid menu that pops up at the top edge."),
                     eerste || Reg(ADV, "EnableSnapBar", 1) == 0),
                 V(
                     "files",
-                    "Mappen openen in Files (Finder)",
-                    "Anders openen ze in de Verkenner van Windows.",
+                    Taal.T("Mappen openen in Files (Finder)", "Open folders in Files (Finder)"),
+                    Taal.T("Anders openen ze in de Verkenner van Windows.", "Otherwise they open in Windows Explorer."),
                     a("files", true)),
                 V(
                     "kleur",
-                    "Windows kleurt mee met je achtergrond",
-                    "Knoppen, selecties en dock.",
+                    Taal.T("Windows kleurt mee met je achtergrond", "Windows colours follow your wallpaper"),
+                    Taal.T("Knoppen, selecties en dock.", "Buttons, selections and dock."),
                     a("winkleur", false)),
                 V(
                     "foto",
-                    "DIXOS-profielfoto kiezen",
-                    "Opent de accountpagina en de foto: kies hem daar bij Bestanden bladeren.",
+                    Taal.T("DIXOS-profielfoto kiezen", "Pick the DIXOS profile picture"),
+                    Taal.T("Opent de accountpagina en de foto: kies hem daar bij Bestanden bladeren.", "Opens your account page and the picture: choose it there with Browse files."),
                     eerste)
             }),
-            Tuple.Create("Opstarten en gedrag", new[]
+            Tuple.Create(Taal.T("Opstarten en gedrag", "Startup and behaviour"), new[]
             {
-                V("auto", "DIXOS start bij het inloggen", "Het enige dat vanzelf meestart.", Opstart.Aan),
+                V("auto", Taal.T("DIXOS start bij het inloggen", "DIXOS starts when you sign in"), Taal.T("Het enige dat vanzelf meestart.", "The only thing that starts by itself."), Opstart.Aan),
                 V(
                     "wallpaper",
-                    "Wallpaper Engine erna starten",
-                    "Start pas als je startscherm er al staat.",
+                    Taal.T("Wallpaper Engine erna starten", "Start Wallpaper Engine afterwards"),
+                    Taal.T("Start pas als je startscherm er al staat.", "Starts once your home screen is already there."),
                     na.Contains("WallpaperEngine")),
                 V(
                     "quicklook",
-                    "QuickLook erna starten",
-                    "Spatiebalk om een bestand te bekijken, zoals op een Mac.",
+                    Taal.T("QuickLook erna starten", "Start QuickLook afterwards"),
+                    Taal.T("Spatiebalk om een bestand te bekijken, zoals op een Mac.", "Space bar to preview a file, like on a Mac."),
                     na.Contains("QuickLook")),
                 V(
                     "samen",
-                    "Helderheid van beide schermen samen",
-                    "Uit: elk scherm heeft zijn eigen schuif.",
+                    Taal.T("Helderheid van beide schermen samen", "One brightness for both screens"),
+                    Taal.T("Uit: elk scherm heeft zijn eigen schuif.", "Off: each screen has its own slider."),
                     a("samen", false)),
                 V(
                     "geluid",
-                    "Geluid vast op je huidige apparaat",
-                    "Een controller die aangaat neemt het niet over.",
+                    Taal.T("Geluid vast op je huidige apparaat", "Keep sound on your current device"),
+                    Taal.T("Een controller die aangaat neemt het niet over.", "A controller turning on will not take over."),
                     Geluid.Vast != null || File.Exists(GeluidPad) && File.ReadAllText(GeluidPad).Trim() != ""),
                 V(
                     "nazeur",
-                    "Geen 'rond het instellen af'-schermen van Windows",
-                    "Windows vraagt er dan niet steeds opnieuw om.",
+                    Taal.T("Geen 'rond het instellen af'-schermen van Windows", "No 'finish setting up' screens from Windows"),
+                    Taal.T("Windows vraagt er dan niet steeds opnieuw om.", "Windows will stop asking again and again."),
                     eerste || Reg(ENGAGE, "ScoobeSystemSettingEnabled", 1) == 0)
             })
         };
@@ -182,18 +195,18 @@ static class Wizard
             weg.Add("snel");
             weg.Add("samen");
         }
-        var f = Venster(760, Math.Min(900, (int)(Screen.PrimaryScreen.WorkingArea.Height / Schaal) - 60));
-        Tekst(f, "DIX", 28, 16, 90, 24, Color.White, true);
-        Tekst(f, "OS", 94, 16, 80, 24, TURKOOIS, true);
-        Tekst(f, "Vink aan wat je wilt. Alles kun je later weer veranderen.", 30, 68, 700, 10, GRIJS, false);
+        var vel = new Panel { Size = new Size(760, (int)Math.Round(f.ClientSize.Height / (f.Controls.Count > 0 ? Schaal : 1))), BackColor = DONKER };
+        Tekst(vel, "DIX", 28, 16, 90, 24, Color.White, true);
+        Tekst(vel, "OS", 94, 16, 80, 24, TURKOOIS, true);
+        Tekst(vel, Taal.T("Vink aan wat je wilt. Alles kun je later weer veranderen.", "Tick what you want. You can change everything later."), 30, 68, 700, 10, GRIJS, false);
         var lijst = new Panel
         {
             Location = new Point(16, 100),
-            Size = new Size(728, f.ClientSize.Height - 176),
+            Size = new Size(728, vel.Height - 176),
             AutoScroll = true,
             BackColor = DONKER
         };
-        f.Controls.Add(lijst);
+        vel.Controls.Add(lijst);
         int y = 0;
         foreach (var g in groepen)
         {
@@ -204,7 +217,7 @@ static class Wizard
                 var k = new Panel { Location = new Point(12, y), Size = new Size(682, 56), BackColor = KAART };
                 v.vak = new CheckBox
                 {
-                    Checked = v.aan,
+                    Checked = gekozen.ContainsKey(v.id) ? gekozen[v.id] : v.aan,
                     Text = v.titel,
                     Location = new Point(14, 6),
                     AutoSize = true,
@@ -217,9 +230,9 @@ static class Wizard
                 y += 62;
             }
         }
-        var zet = Knop(f, "Zo installeren", 28, f.ClientSize.Height - 62, 200, true);
-        var stop = Knop(f, "Annuleren", 240, f.ClientSize.Height - 62, 120, false);
-        var terug = Knop(f, "Windows terugzetten", f.ClientSize.Width - 228, f.ClientSize.Height - 62, 200, false);
+        var zet = Knop(vel, Taal.T("Zo installeren", "Install like this"), 28, vel.Height - 62, 200, true);
+        var stop = Knop(vel, Taal.T("Annuleren", "Cancel"), 240, vel.Height - 62, 120, false);
+        var terug = Knop(vel, Taal.T("Windows terugzetten", "Restore Windows"), vel.Width - 228, vel.Height - 62, 200, false);
         terug.Enabled = !eerste;
         stop.Click += (s, e) =>
         {
@@ -229,7 +242,7 @@ static class Wizard
         terug.Click += (s, e) =>
         {
             Terug();
-            MessageBox.Show(f, "De Windows-instellingen die de wizard veranderde staan weer zoals eerst.", "DIXOS");
+            MessageBox.Show(f, Taal.T("De Windows-instellingen die de wizard veranderde staan weer zoals eerst.", "The Windows settings changed by the wizard are back to how they were."), "DIXOS");
         };
         zet.Click += (s, e) =>
         {
@@ -245,12 +258,31 @@ static class Wizard
             catch (Exception x)
             {
                 Log.Schrijf("Wizard: " + x);
-                MessageBox.Show(f, "Dit lukte niet: " + x.Message, "DIXOS");
+                MessageBox.Show(f, Taal.T("Dit lukte niet: ", "That did not work: ") + x.Message, "DIXOS");
                 zet.Enabled = true;
             }
         };
-        f.Scale(new SizeF(Schaal, Schaal));
-        return f;
+        Action<bool> wissel = en =>
+        {
+            if (Taal.En == en) return;
+            Taal.En = en;
+            Taal.Bewaar(Kern.Gegevens);
+            var nu = groepen.SelectMany(g => g.Item2)
+                .Where(v => v.vak != null)
+                .ToDictionary(v => v.id, v => v.vak.Checked);
+            f.BeginInvoke(new Action(() => Vul(f, nu)));
+        };
+        var nederlands = Knop(vel, "Nederlands", 500, 22, 120, !Taal.En);
+        var engels = Knop(vel, "English", 628, 22, 104, Taal.En);
+        nederlands.Click += (s, e) => wissel(false);
+        engels.Click += (s, e) => wissel(true);
+        bool eersteKeer = f.Controls.Count == 0;
+        vel.Scale(new SizeF(Schaal, Schaal));
+        if (eersteKeer) f.ClientSize = vel.Size;
+        var oud = f.Controls.Cast<Control>().ToList();
+        f.Controls.Add(vel);
+        vel.BringToFront();
+        foreach (var o in oud) o.Dispose();
     }
 
     static float Schaal { get

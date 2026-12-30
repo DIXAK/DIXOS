@@ -118,6 +118,9 @@
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,32,0,0"><Button x:Name="sluit" Style="{StaticResource glasknop}" Content="Sluit" Margin="0,0,12,0" IsCancel="True"/><Button x:Name="verder" Style="{StaticResource hoofdknop}"/></StackPanel>
       </StackPanel>
 
+      <StackPanel x:Name="talen" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,20,0,0">
+        <Button x:Name="nl" Style="{StaticResource tekstknop}" Content="Nederlands"/><Button x:Name="en" Style="{StaticResource tekstknop}" Content="English"/>
+      </StackPanel>
       <Button x:Name="kruis" Style="{StaticResource kruisje}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,18,18,0" ToolTip="Sluit"/>
       <Border CornerRadius="28" BorderBrush="#2BFFFFFF" BorderThickness="1" IsHitTestVisible="False"/>
     </Grid>

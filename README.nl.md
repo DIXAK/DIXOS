@@ -5,7 +5,7 @@
 Een eigen startscherm en dashboard voor Windows 11, in de stijl van een tv: grote tegels, bediening met muis,
 toetsenbord of controller, en op een tweede scherm een paneel met knoppen voor alles wat je vaak gebruikt.
 
-Versie 2.0. DIXOS is een persoonlijk project en is vooral op één pc getest.
+Versie 2.1. DIXOS is een persoonlijk project en is vooral op één pc getest.
 
 ## Wat het kan
 
@@ -15,6 +15,7 @@ Versie 2.0. DIXOS is een persoonlijk project en is vooral op één pc getest.
 - Controllers (Xbox en PlayStation), ook om de muis te bedienen.
 - Bestanden heen en weer met je iPhone of Mac over je eigen wifi, via een QR-code.
 - Een Mac zien en besturen (met de gratis programma's Moonlight en Sunshine).
+- Installatieprogramma en vragenlijst in het Nederlands of Engels.
 - Een vragenlijst bij de eerste start waarin je kiest wat DIXOS wel en niet in Windows aanpast.
 
 ## Downloaden

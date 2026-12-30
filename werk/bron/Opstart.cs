@@ -192,10 +192,11 @@ static class Opstart
     // De tweede is voor de balk bovenin: een klik op DIXOS wisselt tussen Big Picture en je bureaublad
     public static void Snelkoppeling()
     {
+        Taal.Lees(Kern.Gegevens);
         string m = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
         if (!File.Exists(Path.Combine(m, NAAM + ".lnk")))
             Maak(Path.Combine(m, "DIXOS.lnk"), "", "Startscherm van je pc");
-        Maak(Path.Combine(m, "DIXOS wizard.lnk"), "--wizard", "Kies opnieuw wat je wel en niet wilt");
+        Maak(Path.Combine(m, "DIXOS wizard.lnk"), "--wizard", Taal.T("Kies opnieuw wat je wel en niet wilt", "Choose again what you do and do not want"));
         Maak(Path.Combine(Kern.Gegevens, "DIXOS.lnk"), "--wissel", "Wissel tussen Big Picture en je bureaublad");
     }
 

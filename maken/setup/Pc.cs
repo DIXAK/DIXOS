@@ -55,17 +55,17 @@ static class Pc
         if (nep != null) return nep;
 #endif
         if (!Environment.Is64BitOperatingSystem)
-            return "Deze pc heeft een 32-bits Windows. DIXOS werkt alleen op "
+            return Taal.T("Deze pc heeft een 32-bits Windows. DIXOS werkt alleen op "
                 + "Windows 10 en 11 met 64 bits, en dat hebben bijna alle "
-                + "pc's van na 2010.";
+                + "pc's van na 2010.", "This PC has a 32-bit Windows. DIXOS only works on 64-bit Windows 10 and 11, which almost every PC made after 2010 has.");
         if (Bouw < 17763)
-            return "Deze Windows is te oud voor DIXOS. Werk Windows eerst bij: "
-                + "Instellingen, Bijwerken en beveiliging, Windows Update.";
+            return Taal.T("Deze Windows is te oud voor DIXOS. Werk Windows eerst bij: "
+                + "Instellingen, Bijwerken en beveiliging, Windows Update.", "This Windows is too old for DIXOS. Update Windows first: Settings, Update & Security, Windows Update.");
         object r = Waarde(@"SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full", "Release");
         if (!(r is int) || (int)r < 528040)
-            return "Er ontbreekt een onderdeel van Windows (.NET Framework "
+            return Taal.T("Er ontbreekt een onderdeel van Windows (.NET Framework "
                 + "4.8). Dat komt mee met de gewone updates: Instellingen, "
-                + "Bijwerken en beveiliging, Windows Update.";
+                + "Bijwerken en beveiliging, Windows Update.", "A part of Windows is missing (.NET Framework 4.8). It comes with the normal updates: Settings, Update & Security, Windows Update.");
         return null;
     }
 
@@ -216,7 +216,7 @@ static class Kiezer
         uint o;
         d.GetOptions(out o);
         d.SetOptions(o | 0x20 | 0x40);
-        d.SetTitle("Waar moet DIXOS komen?");
+        d.SetTitle(Taal.T("Waar moet DIXOS komen?", "Where should DIXOS go?"));
         if (d.Show(eigenaar) != 0) return null;
         IItem i;
         d.GetResult(out i);
