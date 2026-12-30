@@ -1,0 +1,12 @@
+{
+  "startOfWeek": "Monday",
+  "dateFormat": "ddd D MMM  HH:mm",
+  "activeThemes": ["@default/theme"],
+  "activeIconPacks": ["@system/icon-pack"],
+  "byWidget": {
+    "@seelen/fancy-toolbar": { "enabled": true, "hideMode": "Always", "position": "Top", "itemSize": 16, "margin": 0, "padding": 8, "delayToShow": 100, "delayToHide": 400 },
+    "@seelen/weg": { "enabled": true, "hideMode": "Always", "position": "Bottom", "mode": "MinContent", "size": 40, "margin": 8, "padding": 8, "spaceBetweenItems": 8, "delayToShow": 100, "delayToHide": 800, "pinnedItemsVisibility": "Always", "temporalItemsVisibility": "All", "showInstanceCounter": true, "showWindowTitle": false },
+    "@seelen/wallpaper-manager": { "enabled": false },
+    "@seelen/window-manager": { "enabled": false }
+  }
+}

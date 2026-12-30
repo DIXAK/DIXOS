@@ -1,0 +1,25 @@
+# Gebouwde programma's en onderdelen van anderen (zie README: WebView2)
+*.exe
+*.dll
+*.log
+maken/tijdelijk/
+
+# Persoonlijk: instellingen, logins, eigen woordenlijst. Dit mag nooit mee.
+Home/
+werk/gegevens/
+maken/priveewoorden.txt
+werk/bron/balk/origineel/
+oude-snelkoppelingen/
+
+# Pictogrammen van anderen
+werk/web/iconen/
+
+# Eenmalige scripts voor een bepaalde pc (opruimen, overstappen)
+/bijwerken.ps1
+/overstappen.ps1
+/Opstarten/
+
+# Editors
+.vs/
+.vscode/
+Thumbs.db
