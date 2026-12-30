@@ -15,6 +15,12 @@ Versie 2.0. DIXOS is een persoonlijk project en is vooral op één pc getest.
 - Een Mac zien en besturen (met de gratis programma's Moonlight en Sunshine).
 - Een vragenlijst bij de eerste start waarin je kiest wat DIXOS wel en niet in Windows aanpast.
 
+## Downloaden
+
+Download `DIXOS-Setup.exe` bij [Releases](https://github.com/DIXAK/DIXOS/releases/latest) en dubbelklik erop.
+Zegt Windows "Uw pc is beschermd"? Klik op "Meer informatie" en dan op "Toch uitvoeren": DIXOS heeft geen
+betaald keurmerk.
+
 ## Wat je nodig hebt
 
 - Windows 11 (64-bit).
@@ -87,4 +93,4 @@ Het lettertype Inter en de Microsoft Edge WebView2 SDK; de voorwaarden staan in
 
 ## Licentie
 
-Er is nog geen licentie gekozen. Tot die er is, mag je de code niet zonder toestemming hergebruiken.
+De code valt onder de [MIT-licentie](LICENSE). De onderdelen van anderen houden hun eigen voorwaarden.
