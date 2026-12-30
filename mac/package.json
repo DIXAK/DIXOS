@@ -1,0 +1,18 @@
+{
+  "name": "dixos",
+  "version": "0.1.0",
+  "description": "DIXOS voor macOS",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "app": "electron-packager . DIXOS --platform=darwin --arch=arm64,x64 --out=uit --overwrite --extra-resource=../werk/web --ignore=^/uit --ignore=^/test"
+  },
+  "keywords": [],
+  "author": "DIXAK",
+  "license": "MIT",
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.3"
+  },
+  "productName": "DIXOS"
+}

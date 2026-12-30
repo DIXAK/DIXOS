@@ -175,8 +175,8 @@ export class Snel {
       this.el.append(stil(b));
       return b;
     };
-    maak('noot', 'Geluid', () => panelen.geluid());
-    maak('op', 'Delen', () => panelen.delen());
+    maak('noot', 'Geluid', () => staat.opMac ? zeg('snel', { wat: 'geluid' }) : panelen.geluid());
+    maak('op', staat.opMac ? 'AirDrop' : 'Delen', () => staat.opMac ? zeg('snel', { wat: 'airdrop' }) : panelen.delen());
     maak('praat', 'WhatsApp', () => zeg('snel', { wat: 'whatsapp' }));
     maak('grafiek', 'Revolut', () => zeg('snel', { wat: 'revolut' }));
     const mv = maak('schild', 'Mullvad', () => zeg('snel', { wat: 'mullvad' }));

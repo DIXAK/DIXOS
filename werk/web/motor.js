@@ -10,7 +10,7 @@ export const glad = (a, b, v) => {
 const stappers = new Set();
 let draait = false, vorige = 0;
 // In de testbrowser loopt de beweging ook door als het venster niet zichtbaar is
-const proef = !(window.chrome && window.chrome.webview);
+const proef = !(window.dixos || window.chrome && window.chrome.webview);
 let tik = null;
 const wachters = [];
 

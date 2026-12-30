@@ -3507,3 +3507,7 @@ body.philips.krap #p-datum span {
 .krap .b-systeem.breed .s-top {
   display: none;
 }
+
+/* macOS: opschonen en videokaartmeting zijn er (nog) niet */
+.macos .opschoon, .macos .b-systeem .kb, .macos .b-systeem .r-b,
+.macos #p-gereedschap button[title="Kantelen"] { display: none }

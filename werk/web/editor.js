@@ -140,7 +140,7 @@ export function kijkafstandPaneel(panelen) {
         stapje('+', () => inch = klem(inch + 1, 13, 65))
       );
       const knoppen = el('div', 'rijtje');
-      knoppen.append(knopje('Windows-scherminstellingen', () =>
+      knoppen.append(knopje(staat.opMac ? 'Beeldscherminstellingen' : 'Windows-scherminstellingen', () =>
         zeg('open', { soort: 'site', doel: 'ms-settings:display', naam: 'Scherm' })));
       l.append(schuif, maat, uit, knoppen);
       reken();
