@@ -196,11 +196,11 @@ class Installeer
         while (!Directory.Exists(eerste))
         {
             eerste = Path.GetDirectoryName(eerste);
-            if (eerste == null) return "Die schijf is er niet. Kies een andere map.";
+            if (eerste == null) return Taal.T("Die schijf is er niet. Kies een andere map.", "That drive does not exist. Choose another folder.");
         }
         string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         if ((eerste + "\\").StartsWith(win + "\\", StringComparison.OrdinalIgnoreCase))
-            return "Dat is de map van Windows zelf. Kies een andere map.";
+            return Taal.T("Dat is de map van Windows zelf. Kies een andere map.", "That is the Windows folder itself. Choose another folder.");
         try
         {
             string p = Path.Combine(eerste, "dixak-" + Guid.NewGuid().ToString("N") + ".tmp");
@@ -209,12 +209,12 @@ class Installeer
         }
         catch
         {
-            return "In die map mag ik niets neerzetten. Kies een andere map.";
+            return Taal.T("In die map mag ik niets neerzetten. Kies een andere map.", "I am not allowed to write to that folder. Choose another one.");
         }
         try
         {
             if (new DriveInfo(Path.GetPathRoot(eerste)).AvailableFreeSpace < 300L << 20)
-                return "Op die schijf is te weinig ruimte. Kies een andere map.";
+                return Taal.T("Op die schijf is te weinig ruimte. Kies een andere map.", "There is not enough space on that drive. Choose another folder.");
         }
         catch { }
         return null;
@@ -272,46 +272,47 @@ class Installeer
         string map = k.Map;
         bool bij = File.Exists(Path.Combine(map, EXE));
         Log("Installeren in " + map + (bij ? " (bijwerken)" : "") + ", versie " + Versie);
-        Stap("Even kijken of alles klopt", 2);
+        Stap(Taal.T("Even kijken of alles klopt", "Checking everything"), 2);
         string mis = Pc.Ontbreekt() ?? Schrijfbaar(map);
         if (mis != null) throw new Melding(mis);
         if (!Pc.WebView)
         {
-            Stap("Een onderdeel van Microsoft ophalen", 6);
+            Stap(Taal.T("Een onderdeel van Microsoft ophalen", "Getting a Microsoft component"), 6);
             HaalWebView();
         } // eerst dit: lukt het niet, dan is er nog niets neergezet
         if (bij || Process.GetProcessesByName("DixOS").Length > 0)
         {
-            Stap("DIXOS even afsluiten", 28);
+            Stap(Taal.T("DIXOS even afsluiten", "Closing DIXOS"), 28);
             Sluit(map);
         }
-        Stap("Bestanden neerzetten", 32);
+        Stap(Taal.T("Bestanden neerzetten", "Copying files"), 32);
         Uitpakken(map);
+        Taal.Bewaar(Path.Combine(map, "gegevens"));
         // Een nieuwe installatie begint met de vragenlijst
         if (!bij)
         {
             Directory.CreateDirectory(Path.Combine(map, "gegevens"));
             File.WriteAllText(Path.Combine(map, "gegevens", "wizard.txt"), "nieuw");
         }
-        Stap("Snelkoppelingen maken", 62);
+        Stap(Taal.T("Snelkoppelingen maken", "Creating shortcuts"), 62);
         Registreer(map);
         Koppelingen(map, k);
         if (!PROEF)
         {
-            Stap("Starten met Windows regelen", 66);
+            Stap(Taal.T("Starten met Windows regelen", "Setting up start with Windows"), 66);
             Draai(Path.Combine(map, EXE), "--autostart " + (k.Autostart ? "aan" : "uit"), 20000);
         }
         if (k.Inlog || k.Achtergrond)
         {
-            Stap("Je scherm in stijl brengen", 70);
+            Stap(Taal.T("Je scherm in stijl brengen", "Styling your screen"), 70);
             Kleed(map, k);
         }
         if (k.Balkje)
         {
-            Stap("Mac-balkje ophalen. Dit kan een paar minuten duren", 78);
+            Stap(Taal.T("Mac-balkje ophalen. Dit kan een paar minuten duren", "Getting the Mac-style bar. This can take a few minutes"), 78);
             Balkje(map);
         }
-        Stap("Klaar", 100);
+        Stap(Taal.T("Klaar", "Done"), 100);
     }
 
     static string PadVan(Process p)
@@ -346,7 +347,7 @@ class Installeer
                     try { p.Kill(); } catch { }
             Thread.Sleep(250);
         }
-        throw new Melding("DIXOS laat zich niet afsluiten. Start je pc opnieuw op en probeer het nog eens.");
+        throw new Melding(Taal.T("DIXOS laat zich niet afsluiten. Start je pc opnieuw op en probeer het nog eens.", "DIXOS will not close. Restart your PC and try again."));
     }
 
     static int Draai(string exe, string opdracht, int wacht)
@@ -521,7 +522,7 @@ class Installeer
         s.TargetPath = exe;
         s.Arguments = "";
         s.WorkingDirectory = Path.GetDirectoryName(exe);
-        s.Description = "Startscherm van je pc";
+        s.Description = Taal.T("Startscherm van je pc", "Home screen for your PC");
         s.Save();
     }
 
@@ -539,7 +540,7 @@ class Installeer
         catch (Exception e)
         {
             Log("Snelkoppeling: " + e.Message);
-            Opmerkingen.Add("De snelkoppeling is niet gelukt. Je vindt DIXOS in de map " + map + ".");
+            Opmerkingen.Add(Taal.T("De snelkoppeling is niet gelukt. Je vindt DIXOS in de map ", "Creating the shortcut failed. You will find DIXOS in the folder ") + map + ".");
         }
     }
 
@@ -604,9 +605,9 @@ class Installeer
 
     void HaalWebView()
     {
-        const string GEEN = "DIXOS heeft een gratis onderdeel van Microsoft nodig (WebView2), "
+        string GEEN = Taal.T("DIXOS heeft een gratis onderdeel van Microsoft nodig (WebView2), "
             + "en dat ophalen lukt nu niet. Controleer je internet en "
-            + "probeer het nog eens.";
+            + "probeer het nog eens.", "DIXOS needs a free Microsoft component (WebView2), and getting it fails right now. Check your internet and try again.");
         string url = "https://go.microsoft.com/fwlink/p/?LinkId=2124703";
 #if PROEF
         url = Environment.GetEnvironmentVariable("DIXOS_GEENWEBVIEW");
@@ -630,14 +631,14 @@ class Installeer
                 throw new Melding(GEEN);
             }
             if (!VanMicrosoft(p))
-                throw new Melding("Het onderdeel dat ik ophaalde komt niet aantoonbaar van "
+                throw new Melding(Taal.T("Het onderdeel dat ik ophaalde komt niet aantoonbaar van "
                     + "Microsoft. Voor de zekerheid heb ik het niet gestart. Probeer "
-                    + "het later nog eens, op je eigen internet.");
+                    + "het later nog eens, op je eigen internet.", "The component I downloaded cannot be verified as coming from Microsoft. To be safe I did not run it. Try again later, on your own internet."));
 #if PROEF
             Log("Proef: hier zou WebView2 worden geinstalleerd");
             return;
 #else
-            Stap("Onderdeel van Microsoft installeren. Dit kan een minuut duren", 14);
+            Stap(Taal.T("Onderdeel van Microsoft installeren. Dit kan een minuut duren", "Installing the Microsoft component. This can take a minute"), 14);
             int c = Draai(p, "/silent /install", 600000);
             Log("WebView2: code " + c);
             for (int i = 0; i < 20 && !Pc.WebView; i++) Thread.Sleep(500);
@@ -796,7 +797,7 @@ class Installeer
             catch (Exception e)
             {
                 Log("Inlogscherm: " + e);
-                Opmerkingen.Add("Het inlogscherm kon ik op deze pc niet veranderen. De rest werkt gewoon.");
+                Opmerkingen.Add(Taal.T("Het inlogscherm kon ik op deze pc niet veranderen. De rest werkt gewoon.", "I could not change the lock screen on this PC. Everything else works."));
             }
         if (k.Achtergrond)
             try
@@ -816,7 +817,7 @@ class Installeer
             catch (Exception e)
             {
                 Log("Achtergrond: " + e);
-                Opmerkingen.Add("De achtergrond kon ik op deze pc niet veranderen. De rest werkt gewoon.");
+                Opmerkingen.Add(Taal.T("De achtergrond kon ik op deze pc niet veranderen. De rest werkt gewoon.", "I could not change the wallpaper on this PC. Everything else works."));
             }
     }
 
@@ -918,13 +919,13 @@ class Installeer
             d["balkje"] = "1";
             Onthoud(map, d);
             Open("explorer.exe", "shell:AppsFolder\\" + Pc.SEELEN + "!App");
-            Opmerkingen.Add("Het balkje onderin is geïnstalleerd. Windows kan daarvoor "
+            Opmerkingen.Add(Taal.T("Het balkje onderin is geïnstalleerd. Windows kan daarvoor "
                 + "één keer om toestemming vragen (Seelen UI). Ga met je muis "
-                + "naar de onderkant van je scherm om het te zien.");
+                + "naar de onderkant van je scherm om het te zien.", "The bar at the bottom is installed. Windows may ask for permission once (Seelen UI). Move your mouse to the bottom of your screen to see it."));
             return;
         }
-        Opmerkingen.Add("Het Mac-balkje ophalen lukte niet vanzelf. Ik heb de pagina "
-            + "in de Microsoft Store geopend; daar kun je het gratis installeren.");
+        Opmerkingen.Add(Taal.T("Het Mac-balkje ophalen lukte niet vanzelf. Ik heb de pagina "
+            + "in de Microsoft Store geopend; daar kun je het gratis installeren.", "Getting the Mac-style bar did not work by itself. I opened its page in the Microsoft Store; you can install it there for free."));
         Open("ms-windows-store://pdp/?PFN=" + Pc.SEELEN, "");
     }
 #if PROEF
@@ -978,16 +979,16 @@ class Installeer
         if (lijst.Count == 0 || !File.Exists(Path.Combine(map, EXE)))
         {
             Registry.CurrentUser.DeleteSubKeyTree(SLEUTEL, false);
-            throw new Melding("Hier staat geen DIXOS meer. De regel in de lijst met programma's is weggehaald.");
+            throw new Melding(Taal.T("Hier staat geen DIXOS meer. De regel in de lijst met programma's is weggehaald.", "DIXOS is no longer here. Its entry in the list of apps has been removed."));
         }
         Log("Verwijderen uit " + map + (bewaren ? ", indeling bewaren" : ""));
         bool balkje = Onthouden(map).ContainsKey("balkje");
-        Stap("DIXOS afsluiten", 6);
+        Stap(Taal.T("DIXOS afsluiten", "Closing DIXOS"), 6);
         Sluit(map);
-        Stap("Windows terugzetten zoals het was", 20);
+        Stap(Taal.T("Windows terugzetten zoals het was", "Restoring Windows"), 20);
         if (!PROEF) Draai(Path.Combine(map, EXE), "--opruimen", 30000);
         KleedUit(map);
-        Stap("Bestanden weghalen", 50);
+        Stap(Taal.T("Bestanden weghalen", "Removing files"), 50);
         foreach (var r in lijst.Keys)
         {
             string p = Binnen(map, r);
@@ -1046,10 +1047,10 @@ class Installeer
             catch { }
         Registry.CurrentUser.DeleteSubKeyTree(SLEUTEL, false);
         if (balkje)
-            Opmerkingen.Add("Het Mac-balkje (Seelen UI) is een eigen programma. Wil "
-                + "je dat ook weg, dan kan dat bij Instellingen, Apps.");
-        if (bewaren && Directory.Exists(g)) Opmerkingen.Add("Je indeling staat nog in " + g + ".");
-        Stap("Klaar", 100);
+            Opmerkingen.Add(Taal.T("Het Mac-balkje (Seelen UI) is een eigen programma. Wil "
+                + "je dat ook weg, dan kan dat bij Instellingen, Apps.", "The Mac-style bar (Seelen UI) is a separate program. If you want it gone too, remove it in Settings, Apps."));
+        if (bewaren && Directory.Exists(g)) Opmerkingen.Add(Taal.T("Je indeling staat nog in ", "Your layout is still in ") + g + ".");
+        Stap(Taal.T("Klaar", "Done"), 100);
     }
 
     static IEnumerable<string> Ouders(string m)

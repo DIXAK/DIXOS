@@ -106,13 +106,18 @@ static class Programma
                 {
                     w.Show();
                     Application.DoEvents();
+                    if (a.Length > 2 && a[2] == "wissel")
+                    {
+                        w.Controls[0].Controls.OfType<Button>().First(b => b.Text == (Taal.En ? "Nederlands" : "English")).PerformClick();
+                        Application.DoEvents();
+                    }
                     using (var p = new Bitmap(w.Width, w.Height))
                     {
                         w.DrawToBitmap(p, new Rectangle(0, 0, w.Width, w.Height));
                         p.Save(a[1]);
                     }
-                    if (a.Length > 2)
-                        foreach (var k2 in w.Controls.OfType<Button>().Where(b => b.Text == "Zo installeren"))
+                    if (a.Length > 2 && a[2] == "klik")
+                        foreach (var k2 in w.Controls[0].Controls.OfType<Button>().Where(b => b.Text == Taal.T("Zo installeren", "Install like this")))
                             k2.PerformClick();
                 }
                 return;

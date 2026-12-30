@@ -6,9 +6,9 @@
 
 ![The DIXOS home screen](docs/home.jpg)
 
-**[Download DIXOS 2.0](https://github.com/DIXAK/DIXOS/releases/latest)**
+**[Download DIXOS 2.1](https://github.com/DIXAK/DIXOS/releases/latest)**
 
-The interface is currently in Dutch. DIXOS is a personal project and has mostly been tested on one PC.
+The installer and first-start questionnaire are in English or Dutch; the home screen and dashboard are still in Dutch. DIXOS is a personal project and has mostly been tested on one PC.
 
 ## The home screen
 

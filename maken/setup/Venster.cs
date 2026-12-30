@@ -38,7 +38,7 @@ static class Programma
             Installeer.Log("Zware fout: " + e.ExceptionObject);
             if (!args.Any(x => x.StartsWith("/")))
                 MessageBox.Show(
-                    "Er ging iets mis bij het openen. Start je pc opnieuw op en probeer het nog eens.\n\nVerslag: "
+                    Taal.T("Er ging iets mis bij het openen. Start je pc opnieuw op en probeer het nog eens.\n\nVerslag: ", "Something went wrong while opening. Restart your PC and try again.\n\nReport: ")
                         + Installeer.LogPad,
                     "DIXOS");
             Environment.Exit(3);
@@ -123,6 +123,10 @@ static class Programma
                 k.Bewaren = !Heeft(a, "/alles");
             }
             else k.Kies(map != null ? Installeer.Eigen(map) : er ?? Installeer.StandaardMap);
+            // Eerder gekozen taal, anders die van Windows
+            Taal.En = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "nl";
+            if (k.Map != null) Taal.Lees(Path.Combine(k.Map, "gegevens"));
+            if (Na(a, "/taal") != null) Taal.En = Na(a, "/taal") == "en";
             string met = Na(a, "/met") ?? "", zonder = Na(a, "/zonder") ?? "";
             k.Zet(met, true);
             k.Zet(zonder, false);
@@ -133,7 +137,7 @@ static class Programma
                 {
                     if (weg)
                     {
-                        if (k.Map == null) throw new Melding("Er staat geen DIXOS op deze pc.");
+                        if (k.Map == null) throw new Melding(Taal.T("Er staat geen DIXOS op deze pc.", "There is no DIXOS on this PC."));
                         w.Verwijder(k.Map, k.Bewaren);
                     }
                     else w.Zet(k);
@@ -211,21 +215,23 @@ class Venster
         foreach (var n in new[] { "kruis", "sluit", "tochniet" }) Z<Button>(n).Click += (s, e) => W.Close();
         mis = weg
             ? k.Map == null || !File.Exists(Path.Combine(k.Map, Installeer.EXE))
-                ? "Er staat geen DIXOS op deze pc."
+                ? Taal.T("Er staat geen DIXOS op deze pc.", "There is no DIXOS on this PC.")
                 : null
             : AndereGebruiker()
-            ? "Dit installatieprogramma draait nu als een andere gebruiker. "
-                + "Start het gewoon met dubbelklikken, niet als beheerder."
+            ? Taal.T("Dit installatieprogramma draait nu als een andere gebruiker. "
+                + "Start het gewoon met dubbelklikken, niet als beheerder.", "This installer is running as a different user. Just double-click it, do not run it as administrator.")
             : Pc.Ontbreekt();
+        VerzamelTeksten(W);
+        Z<Button>("nl").Click += (s, e) => Kies(false);
+        Z<Button>("en").Click += (s, e) => Kies(true);
         Koppel("autostart", k.Autostart, x => k.Autostart = x);
         Koppel("bureaublad", k.Bureaublad, x => k.Bureaublad = x);
         Koppel("inlog", k.Inlog, x => k.Inlog = x);
         Koppel("papier", k.Achtergrond, x => k.Achtergrond = x);
         Koppel("balkje", k.Balkje, x => k.Balkje = x);
         Koppel("bewaren", k.Bewaren, x => k.Bewaren = x);
-        Z<ToggleButton>("inlog").Tag = "Getekend op de maat van jouw scherm: " + w + " × " + h + ".";
-        if (Pc.WallpaperEngine) Vast("papier", "Wallpaper Engine regelt je achtergrond al.");
-        if (Pc.Seelen) Vast("balkje", "Staat al op deze pc.");
+        maat = w + " × " + h;
+        Teksten();
         Z<Button>("gaan").Click += (s, e) => Doe();
         Z<Button>("weg").Click += (s, e) => Doe();
         Z<Button>("verder").Click += (s, e) =>
@@ -261,6 +267,69 @@ class Venster
         if (mis != null) Klaar(null, mis); else Toon(weg ? "weghalen" : "start");
     }
 
+    // ---- Nederlands of Engels ----
+    string maat;
+    readonly List<Action> vertaal = new List<Action>();
+    static readonly Dictionary<string, string> EN = new Dictionary<string, string>
+    {
+        { "Meestarten met Windows", "Start with Windows" },
+        { "Je startscherm staat klaar zodra je bent ingelogd.", "Your home screen is ready as soon as you sign in." },
+        { "Snelkoppeling op je bureaublad", "Desktop shortcut" },
+        { "Handig om het snel te openen.", "Handy for opening it quickly." },
+        { "Inlogscherm in dezelfde stijl", "Lock screen in the same style" },
+        { "Bureaubladachtergrond in dezelfde stijl", "Wallpaper in the same style" },
+        { "Vervangt de achtergrond die je nu hebt.", "Replaces your current wallpaper." },
+        { "Balkje met apps onderin, zoals op een Mac", "App dock at the bottom, like on a Mac" },
+        { "Haalt het gratis programma Seelen UI van internet. Dat is van een andere maker.", "Downloads the free program Seelen UI. It is made by someone else." },
+        { "Komt in", "Goes in" },
+        { "Andere map", "Other folder" },
+        { "DIXOS verwijderen?", "Remove DIXOS?" },
+        { "Je startscherm verdwijnt en Windows wordt weer zoals het was. Je apps, games en bestanden blijven gewoon staan.", "Your home screen goes away and Windows returns to how it was. Your apps, games and files stay." },
+        { "Mijn indeling bewaren", "Keep my layout" },
+        { "Handig als je DIXOS later weer installeert.", "Handy if you install DIXOS again later." },
+        { "Annuleer", "Cancel" },
+        { "Verwijder", "Remove" },
+        { "Sluit", "Close" }
+    };
+
+    // Onthoudt bij elke vaste tekst uit venster.xaml het Nederlands, zodat heen en weer wisselen kan
+    void VerzamelTeksten(DependencyObject o)
+    {
+        var t = o as TextBlock;
+        if (t != null) Onthoud(t.Text, x => t.Text = x);
+        var c = o as ContentControl;
+        if (c != null) Onthoud(c.Content as string, x => c.Content = x);
+        var f = o as FrameworkElement;
+        if (f != null)
+        {
+            Onthoud(f.Tag as string, x => f.Tag = x);
+            Onthoud(f.ToolTip as string, x => f.ToolTip = x);
+        }
+        foreach (var kind in LogicalTreeHelper.GetChildren(o).OfType<DependencyObject>()) VerzamelTeksten(kind);
+    }
+
+    void Onthoud(string nl, Action<string> zet)
+    {
+        if (nl != null && EN.ContainsKey(nl)) vertaal.Add(() => zet(Taal.T(nl, EN[nl])));
+    }
+
+    void Kies(bool en)
+    {
+        Taal.En = en;
+        Teksten();
+        Map();
+    }
+
+    void Teksten()
+    {
+        foreach (var a in vertaal) a();
+        Z<ToggleButton>("inlog").Tag = Taal.T("Getekend op de maat van jouw scherm: ", "Drawn to the size of your screen: ") + maat + ".";
+        if (Pc.WallpaperEngine) Vast("papier", Taal.T("Wallpaper Engine regelt je achtergrond al.", "Wallpaper Engine already handles your wallpaper."));
+        if (Pc.Seelen) Vast("balkje", Taal.T("Staat al op deze pc.", "Already on this PC."));
+        Z<Button>("nl").Opacity = Taal.En ? .45 : 1;
+        Z<Button>("en").Opacity = Taal.En ? 1 : .45;
+    }
+
     void Kijk()
     {
         bij = !weg && File.Exists(Path.Combine(k.Map, Installeer.EXE));
@@ -288,11 +357,12 @@ class Venster
         Z<TextBlock>("map").Text = k.Map;
         Z<TextBlock>("map").ToolTip = k.Map;
         Z<Button>("andermap").Visibility = vast ? Visibility.Collapsed : Visibility.Visible;
-        Z<Button>("gaan").Content = bij ? "Werk bij" : "Installeer";
+        Z<Button>("gaan").Content = bij ? Taal.T("Werk bij", "Update") : Taal.T("Installeer", "Install");
         Z<TextBlock>("intro").Text = bij
-            ? "Er staat al een DIXOS op deze pc.\nJe indeling en instellingen blijven precies zoals ze zijn."
-            : "Je apps, games en instellingen op één mooi startscherm.\nWerkt "
-                + "met muis, toetsenbord en controller.";
+            ? Taal.T("Er staat al een DIXOS op deze pc.\nJe indeling en instellingen blijven precies zoals ze zijn.",
+                "DIXOS is already on this PC.\nYour layout and settings stay exactly as they are.")
+            : Taal.T("Je apps, games en instellingen op één mooi startscherm.\nWerkt met muis, toetsenbord en controller.",
+                "Your apps, games and settings on one beautiful home screen.\nWorks with mouse, keyboard and controller.");
     }
 
     void Toon(string naam)
@@ -337,6 +407,8 @@ class Venster
                 TranslateTransform.YProperty,
                 new DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(520)) { EasingFunction = zacht });
         Z<Button>("kruis").Visibility = naam == "bezig" ? Visibility.Collapsed : Visibility.Visible;
+        // wisselen van taal kan zolang er nog niets gebeurt
+        Z<StackPanel>("talen").Visibility = naam == "start" || naam == "weghalen" ? Visibility.Visible : Visibility.Collapsed;
     }
 
     void Stand(string t, double p)
@@ -354,7 +426,7 @@ class Venster
         if (druk) return;
         druk = true;
         Gelukt = false;
-        Stand("Beginnen", 1);
+        Stand(Taal.T("Beginnen", "Starting"), 1);
         Toon("bezig");
         werk = new Installeer();
         werk.Voortgang = (t, p) => W.Dispatcher.BeginInvoke(new Action(() => Stand(t, p)));
@@ -375,7 +447,7 @@ class Venster
             {
                 druk = false;
                 Gelukt = fout == null;
-                Klaar(werk, fout == null ? null : fout is Melding ? fout.Message : "Er ging iets mis: " + fout.Message);
+                Klaar(werk, fout == null ? null : fout is Melding ? fout.Message : Taal.T("Er ging iets mis: ", "Something went wrong: ") + fout.Message);
             }));
         });
         draad.SetApartmentState(ApartmentState.STA);
@@ -392,25 +464,25 @@ class Venster
             ? (Brush)W.Resources["verloop"]
             : new SolidColorBrush(Color.FromRgb(255, 138, 92));
         Z<TextBlock>("klaartitel").Text = !goed
-            ? "Dat lukte niet"
+            ? Taal.T("Dat lukte niet", "That did not work")
             : weg
-            ? "DIXOS is verwijderd"
+            ? Taal.T("DIXOS is verwijderd", "DIXOS has been removed")
             : bij
-            ? "DIXOS is bijgewerkt"
-            : "DIXOS staat klaar";
+            ? Taal.T("DIXOS is bijgewerkt", "DIXOS has been updated")
+            : Taal.T("DIXOS staat klaar", "DIXOS is ready");
         Z<TextBlock>("klaartekst").Text = !goed
             ? fout
             : weg
-            ? "Windows staat weer zoals het was."
+            ? Taal.T("Windows staat weer zoals het was.", "Windows is back to how it was.")
             : bij
-            ? "Je indeling staat er nog precies zo."
-            : "Je apps en games staan er al in. Met het plusje zet je er zelf iets bij.";
+            ? Taal.T("Je indeling staat er nog precies zo.", "Your layout is exactly as it was.")
+            : Taal.T("Je apps en games staan er al in. Met het plusje zet je er zelf iets bij.", "Your apps and games are already there. Use the plus to add more.");
         var o = w == null ? new List<string>() : w.Opmerkingen;
-        if (!goed && w != null) o = new List<string> { "Verslag voor wie het wil uitzoeken: " + Installeer.LogPad };
+        if (!goed && w != null) o = new List<string> { Taal.T("Verslag voor wie het wil uitzoeken: ", "Report for whoever wants to dig in: ") + Installeer.LogPad };
         Z<Border>("opmerkvak").Visibility = o.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         Z<TextBlock>("opmerking").Text = string.Join("\n\n", o);
         var v = Z<Button>("verder");
-        v.Content = !goed ? "Probeer opnieuw" : "Open DIXOS";
+        v.Content = !goed ? Taal.T("Probeer opnieuw", "Try again") : Taal.T("Open DIXOS", "Open DIXOS");
         v.Visibility = goed && weg || !goed && w == null ? Visibility.Collapsed : Visibility.Visible;
         Z<Button>("sluit").Margin = new Thickness(0, 0, v.Visibility == Visibility.Visible ? 12 : 0, 0);
         Toon("klaar");
@@ -511,6 +583,10 @@ class Venster
             return;
         }
         Foto(Path.Combine(map, "1-start.png"));
+        Kies(!Taal.En);
+        Foto(Path.Combine(map, "1b-start-gewisseld.png"));
+        Kies(!Taal.En);
+        Foto(Path.Combine(map, "1c-start-terug.png"));
         foreach (var n in new[] { "papier", "balkje" })
         {
             var t = Z<ToggleButton>(n);
