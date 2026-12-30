@@ -124,6 +124,7 @@ class Sleep
     public Sleep(Ronding.Doel doelen, int soort, N.POINT p)
     {
         d = doelen;
+        d.sleept = true;
         ht = soort;
         begin = p;
         N.GetWindowRect(d.h, out start);
@@ -247,6 +248,7 @@ class Sleep
 
     public void Klaar(bool los)
     {
+        d.sleept = false;
         if (los) Stap();
         Weg();
         if (!los || plak == 0)
