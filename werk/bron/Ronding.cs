@@ -140,6 +140,7 @@ class Ronding
         public N.RECT doos;
         public int nazien;
         public bool nog, rek;
+        public bool sleept; // wordt nu verplaatst of groter getrokken
     }
 
     public class Rand : NativeWindow
@@ -214,6 +215,7 @@ class Ronding
             foreach (var p in new[]
             {
                 new[] { 3u, 3u },
+                new[] { 0x0Au, 0x0Bu },
                 new[] { 0x16u, 0x17u },
                 new[] { 0x8001u, 0x8003u },
                 new[] { 0x800Bu, 0x800Cu },
@@ -270,6 +272,14 @@ class Ronding
                 if (doelen.TryGetValue(oud, out d)) Bij(d);
                 if (!doelen.ContainsKey(h)) Kijk(h);
                 foreach (var x in new List<Doel>(doelen.Values)) Laag(x);
+                return;
+            }
+            if (soort == 0x0A || soort == 0x0B)
+            {
+                if (!doelen.TryGetValue(h, out d)) return;
+                d.sleept = soort == 0x0A;
+                Bij(d);
+                Laag(d);
                 return;
             }
             if (soort == 0x800C)
@@ -647,6 +657,14 @@ class Ronding
             Verberg(d);
             d.getekend = false;
             if (d.balk != null) Laag(d);
+            return;
+        }
+        // De schaduw en het randje volgen van buitenaf en lopen bij het slepen achter: dan staat het oude kader er nog.
+        // Daarom zijn ze even weg tot je loslaat.
+        if (d.sleept)
+        {
+            Verberg(d);
+            d.getekend = false;
             return;
         }
         if (d.zicht <= 0)
