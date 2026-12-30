@@ -1,96 +1,84 @@
 # DIXOS
 
-Een eigen startscherm en dashboard voor Windows 11, in de stijl van een tv: grote tegels, bediening met muis,
-toetsenbord of controller, en op een tweede scherm een paneel met knoppen voor alles wat je vaak gebruikt.
+[Nederlands](README.nl.md)
 
-Versie 2.0. DIXOS is een persoonlijk project en is vooral op één pc getest.
+**Your Windows 11 PC, with a console-style home screen and a touch-friendly dashboard on your second monitor.**
 
-## Wat het kan
+![The DIXOS home screen](docs/home.jpg)
 
-- Startscherm met je apps, games (Steam) en mappen, en een wisselknop tussen dit scherm en je gewone bureaublad.
-- Paneel voor een tweede scherm: geluid, muziek, Bluetooth, weer, systeemgegevens en schijven.
-- HDR, helderheid en kalibreren per scherm; Philips Hue-lampen.
-- Controllers (Xbox en PlayStation), ook om de muis te bedienen.
-- Bestanden heen en weer met je iPhone of Mac over je eigen wifi, via een QR-code.
-- Een Mac zien en besturen (met de gratis programma's Moonlight en Sunshine).
-- Een vragenlijst bij de eerste start waarin je kiest wat DIXOS wel en niet in Windows aanpast.
+**[Download DIXOS 2.0](https://github.com/DIXAK/DIXOS/releases/latest)**
 
-## Downloaden
+The interface is currently in Dutch. DIXOS is a personal project and has mostly been tested on one PC.
 
-Download `DIXOS-Setup.exe` bij [Releases](https://github.com/DIXAK/DIXOS/releases/latest) en dubbelklik erop.
-Zegt Windows "Uw pc is beschermd"? Klik op "Meer informatie" en dan op "Toch uitvoeren": DIXOS heeft geen
-betaald keurmerk.
+## The home screen
 
-## Wat je nodig hebt
+Big tiles for your apps, Steam games and folders, readable from the couch. Use it with a mouse, a keyboard or an
+Xbox or PlayStation controller. One button takes you back to your normal desktop.
 
-- Windows 11 (64-bit).
-- De Microsoft Edge WebView2-runtime (zit standaard in Windows 11).
-- Om zelf te bouwen: niets extra's voor de compiler; `csc.exe` van .NET Framework 4 zit al in Windows.
-- Twee bestanden uit het NuGet-pakket
-  [Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2), die niet in deze repository staan.
-  Een `.nupkg` is een zip-bestand. Zet deze twee in de map `werk`:
-  - `lib\net462\Microsoft.Web.WebView2.Core.dll`
-  - `runtimes\win-x64\native\WebView2Loader.dll`
+## The second-screen dashboard
 
-## Bouwen
+<img src="docs/panel.jpg" alt="The dashboard on a portrait monitor" width="360">
+
+Weather, apps, sound, music, Bluetooth, brightness, system load and drives, all one click away.
+
+- **Make it yours:** drag blocks around, make them bigger or smaller and add widgets (calendar, timer, note).
+- **Portrait or landscape:** rotate with one button, the layout follows.
+
+![The dashboard in landscape](docs/landscape.jpg)
+
+## DIXOLED: burn-in protection
+
+<img src="docs/dixoled.jpg" alt="DIXOLED settings" width="520">
+
+Dims the interface, dims further when you are away and nudges the picture now and then.
+
+## You decide what changes
+
+<img src="docs/setup.jpg" alt="The first-start questionnaire" width="420">
+
+On first start a short questionnaire lets you choose what DIXOS may and may not change in Windows.
+
+## Also included
+
+- HDR switch and calibration per monitor. Brightness is locked, with a hint, while HDR is on.
+- A viewing-distance helper that suggests a Windows scaling setting.
+- Send files to and from your iPhone or Mac over your own Wi-Fi with a QR code.
+- Philips Hue lights.
+- View and control a Mac with the free apps Moonlight and Sunshine.
+- Mac-style window buttons, and optionally a top bar and dock through Seelen UI.
+
+## Install
+
+1. Download `DIXOS-Setup.exe` from [Releases](https://github.com/DIXAK/DIXOS/releases/latest) and run it.
+2. Windows may say "Windows protected your PC". Click **More info**, then **Run anyway**. DIXOS is not code-signed.
+3. Answer the questionnaire.
+
+You need Windows 11 (64-bit) with the Microsoft Edge WebView2 runtime, which Windows 11 already includes.
+
+## Privacy
+
+Settings, pairings and logins stay on your own PC. For the weather, only the place name you search and a rounded
+location are sent to Open-Meteo.
+
+## Build it yourself
+
+No extra compiler is needed: `csc.exe` from .NET Framework 4 is part of Windows. Put these two files from the
+[Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) NuGet package (a `.nupkg` is a zip)
+in the `werk` folder:
+
+- `lib\net462\Microsoft.Web.WebView2.Core.dll`
+- `runtimes\win-x64\native\WebView2Loader.dll`
+
+Then run:
 
 ```powershell
 .\werk\bron\bouw.cmd
 ```
 
-Dit maakt `werk\DixOS.exe`. Start het programma vanuit een map waarin naast `DixOS.exe` ook de twee
-WebView2-bestanden en de map `web` (een kopie van `werk\web`) staan. Je instellingen komen dan in de map
-`gegevens` ernaast.
+The source is in `werk\bron` (C# 5, WinForms and WebView2) and `werk\web` (HTML, CSS and ES modules); the installer is
+in `maken`. More detail, including how to run a test copy, is in the [Dutch README](README.nl.md).
 
-### Proefkopie
+## License
 
-Een proefkopie draait naast de gewone DIXOS en blijft van Windows af:
-
-```powershell
-.\werk\bron\bouw.cmd proef C:\Temp\dixos-proef\DixOS.exe
-```
-
-Zet in `C:\Temp\dixos-proef\gegevens\los.txt` op de eerste regel waar de schermen moeten komen
-(`x,y,breedte,hoogte`, meerdere schermen met `;` ertussen), bijvoorbeeld `-9000,0,1920,1080` om buiten beeld te
-draaien. Let op: knoppen voor apparaten (Bluetooth, geluid) werken ook in een proefkopie echt.
-
-### Installatiebestand
-
-```powershell
-.\maken\maak.cmd
-```
-
-Dit maakt `DIXOS-Setup.exe` in de map `Voor andere computers`, twee mappen boven `maken`. Zet vooraf in
-`maken\priveewoorden.txt` (een woord per regel) wat er niet in mag zitten, zoals je naam en je pc-naam.
-
-## Mappen
-
-| Map | Inhoud |
-| --- | --- |
-| `werk\bron` | Het programma in C# (WinForms met WebView2) |
-| `werk\bron\balk` | De knop in de balk van Seelen UI |
-| `werk\web` | De schermen: HTML, CSS en JavaScript (ES-modules), zonder bouwstap |
-| `maken` | Het installatieprogramma en de controle voor publiceren |
-| `Inlogscherm` | De afbeelding voor het vergrendelscherm en de profielfoto |
-
-De code is geschreven voor de C# 5-compiler van Windows: geen nieuwere taalfuncties gebruiken.
-
-## Privacy
-
-- Instellingen, koppelingen en logins staan alleen op je eigen pc, in de map `gegevens`. Die staat in `.gitignore`.
-- Het weer komt van Open-Meteo. Alleen de plaatsnaam die je zoekt en de afgeronde plek worden meegestuurd.
-
-Controle voor je iets publiceert:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\maken\controleer.ps1
-```
-
-## Onderdelen van anderen
-
-Het lettertype Inter en de Microsoft Edge WebView2 SDK; de voorwaarden staan in
-[maken/Licenties.txt](maken/Licenties.txt). Namen en logo's van apps en games zijn van hun eigen makers.
-
-## Licentie
-
-De code valt onder de [MIT-licentie](LICENSE). De onderdelen van anderen houden hun eigen voorwaarden.
+[MIT](LICENSE). Third-party parts (the Inter font and the WebView2 SDK) keep their own terms, see
+[maken/Licenties.txt](maken/Licenties.txt). App and game names and logos belong to their owners.
