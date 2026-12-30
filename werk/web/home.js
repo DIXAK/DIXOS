@@ -307,7 +307,7 @@ class Home extends Scherm {
       'mac',
       'bureau',
       'energie'
-    ].filter(id => id === 'mac' ? macEr() : !this.isAuto(id === 'helder' ? 'schermen' : id));
+    ].filter(id => id === 'mac' ? !staat.opMac && macEr() : !(staat.opMac && id === 'hdr') && !this.isAuto(id === 'helder' ? 'schermen' : id));
   }
 
   maakBoven() {

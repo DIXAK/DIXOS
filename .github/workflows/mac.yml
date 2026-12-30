@@ -1,0 +1,36 @@
+# Bouwt DIXOS voor macOS op een echte Mac, start hem daar en maakt foto's.
+name: macOS
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mac
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Inpakken en ondertekenen (zonder Apple-account)
+        run: |
+          npm run app
+          for a in arm64 x64; do
+            codesign --force --deep --sign - "uit/DIXOS-darwin-$a/DIXOS.app"
+            ditto -c -k --keepParent "uit/DIXOS-darwin-$a/DIXOS.app" "uit/DIXOS-mac-$a.zip"
+          done
+      - name: Starten en foto's maken
+        run: |
+          npm install --no-save playwright@1
+          node test/foto.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DIXOS-mac
+          path: |
+            mac/uit/*.zip
+            mac/test/uit/*.png

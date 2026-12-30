@@ -952,6 +952,7 @@ export class Panelen {
             m.el
           );
           regel('Terug naar huis', 'Houd de PS- of Xbox-knop even vast om overal terug te komen op dit scherm.', h.el);
+          if (!staat.opMac) {
           sub('Windows');
           regel(
             'Meekleuren met je achtergrond',
@@ -990,6 +991,7 @@ export class Panelen {
               bewaar();
             }).el
           );
+          }
         }
         const eind = () => {
           if (scherm !== 'home') return;
@@ -998,7 +1000,8 @@ export class Panelen {
             staat.autostart = v;
             zeg('autostart', { waarde: v });
           });
-          regel('Starten met Windows', 'Je startscherm staat klaar zodra je pc aan is.', s.el);
+          regel(staat.opMac ? 'Starten bij inloggen' : 'Starten met Windows', 'Je startscherm staat klaar zodra je '
+            + (staat.opMac ? 'Mac' : 'pc') + ' aan is.', s.el);
           let t = 0;
           const af = pil('Afsluiten', () => {
             if (t) return zeg('app', { wat: 'stop' });
@@ -1012,7 +1015,7 @@ export class Panelen {
           });
           regel(
             'Opnieuw starten of afsluiten',
-            'Weer openen? Zoek in het Startmenu naar DIXOS.',
+            staat.opMac ? 'Weer openen? Zoek in Programma\'s naar DIXOS.' : 'Weer openen? Zoek in het Startmenu naar DIXOS.',
             pil('Opnieuw starten', () => zeg('app', { wat: 'herstart' })),
             af
           );
@@ -1088,7 +1091,8 @@ export class Panelen {
           [
             ['apps', 'Openen', 'Klik op een tegel. Sluit je het programma, dan ben je vanzelf weer hier.'],
             ['potlood', 'Aanpassen', 'Klik met rechts op een tegel om hem te veranderen of weg te halen.'],
-            ['venster', 'Je bureaublad', 'Met Bureaublad rechtsboven ga je naar je gewone Windows.']
+            ['venster', 'Je bureaublad', staat.opMac ? 'Met Cmd+Shift+D wissel je tussen DIXOS en je bureaublad.'
+              : 'Met Bureaublad rechtsboven ga je naar je gewone Windows.']
           ]
             .map(([i, t, u]) => `<div>${icoon(i)}<b>${t}</b><span>${u}</span></div>`)
             .join('')
@@ -1099,6 +1103,7 @@ export class Panelen {
         }), w = regel('Waar woon je?', 'Alleen voor het weer.', z);
         z.style.flex = '1.3';
         g.append(pl);
+        if (!staat.opMac) {
         regel(
           'Windows laten meekleuren',
           'Knoppen en selecties krijgen de kleur van je achtergrond.',
@@ -1111,6 +1116,7 @@ export class Panelen {
           staat.pijl = v;
           zeg('pijl', { waarde: v });
         }).el);
+        }
         const v = el('div', 'rijtje vol'), b = el('button', 'pil hoofd', 'Beginnen');
         v.style.marginTop = '22px';
         b.dataset.focus = '';

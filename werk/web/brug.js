@@ -1,6 +1,7 @@
 // Verbinding tussen het scherm en het programma eromheen. Zonder programma (test in een browser) speelt demo.js de
 // tegenpartij.
-const w = window.chrome && window.chrome.webview;
+// Windows: window.chrome.webview. macOS: window.dixos (zie mac/preload.js).
+const w = window.dixos || window.chrome && window.chrome.webview;
 export const inApp = !!w;
 const oren = {};
 let geheugen = null, demo = null;

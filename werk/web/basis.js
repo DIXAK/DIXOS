@@ -87,6 +87,7 @@ const BEKEND = [
   /^brave$/i,
   /^google chrome$/i,
   /^(mozilla )?firefox$/i,
+  /^safari$/i,
   /^spotify$/i,
   /^apple music$/i,
   /^steam$/i,
@@ -335,6 +336,8 @@ export class Scherm {
       staat.pijl = !!m.pijl;
       staat.files = !!m.files;
       staat.win11 = !!m.win11;
+      staat.opMac = !!m.mac;
+      if (staat.opMac) document.documentElement.classList.add('macos');
       staat.browser = m.browser;
       if (m.randen) this.rand = m.randen;
       this.achter(m.achter);
