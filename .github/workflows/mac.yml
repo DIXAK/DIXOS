@@ -29,6 +29,8 @@ jobs:
         run: |
           npm install --no-save playwright@1
           node test/foto.js
+          DIXOS_APP="$PWD/uit/DIXOS-darwin-arm64/DIXOS.app/Contents/MacOS/DIXOS" node test/foto.js
+          plutil -extract NSAppleEventsUsageDescription raw uit/DIXOS-darwin-arm64/DIXOS.app/Contents/Info.plist
       - uses: actions/upload-artifact@v4
         if: always()
         with:

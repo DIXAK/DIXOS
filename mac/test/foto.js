@@ -8,8 +8,8 @@ const path = require('path');
   const uit = path.join(__dirname, 'uit'), gegevens = fs.mkdtempSync(path.join(os.tmpdir(), 'dixos-'));
   fs.mkdirSync(uit, { recursive: true });
   const a = await _electron.launch({
-    executablePath: require('electron'),
-    args: [path.join(__dirname, '..'), '--user-data-dir=' + gegevens, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
+    executablePath: process.env.DIXOS_APP || require('electron'),
+    args: [...(process.env.DIXOS_APP ? [] : [path.join(__dirname, '..')]), '--user-data-dir=' + gegevens, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
     env: { ...process.env, DIXOS_PROEF_PANEEL: process.env.DIXOS_PROEF_PANEEL || '1080x1920',
       DIXOS_ACHTERGROND: process.env.DIXOS_ACHTERGROND || '' }
   });
@@ -28,10 +28,11 @@ const path = require('path');
     if (p.url().includes('home')) await p.getByText('Beginnen', { exact: true }).click().catch(() => { });
   await new Promise(r => setTimeout(r, 2500));
   for (const p of a.windows()) {
-    const naam = p.url().includes('philips') ? 'paneel' : 'start';
+    const naam = (p.url().includes('philips') ? 'paneel' : 'start') + (process.env.DIXOS_APP ? '-ingepakt' : '');
     await p.screenshot({ path: path.join(uit, naam + '.png') });
     console.log('foto', naam);
   }
   console.log(fouten.length ? 'FOUTEN:\n' + fouten.join('\n') : 'geen fouten');
+  if (!a.windows().length || fouten.length) process.exitCode = 1;
   await a.close();
 })();

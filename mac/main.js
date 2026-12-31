@@ -93,6 +93,7 @@ function indelen() {
 
 function toonThuis() {
   bureau = false;
+  if (pc.mac) app.show();
   for (const v of vensters()) v.show();
   if (home) home.focus();
   post(home, { t: 'stand', bureau: false });
@@ -122,9 +123,14 @@ async function beelden() {
   }
 }
 
+let gemeld = false;
+
 function lijsten() {
-  stuur('programmas', { lijst: pc.programmas() });
-  stuur('games', { lijst: pc.games() });
+  const p = pc.programmas(), g = pc.games();
+  if (!gemeld) console.log(`gevonden: ${p.length} programma's, ${g.length} games, ${pc.schijven().length} schijven`);
+  gemeld = true;
+  stuur('programmas', { lijst: p });
+  stuur('games', { lijst: g });
 }
 
 async function weer() {

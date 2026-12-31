@@ -5,7 +5,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "app": "electron-packager . DIXOS --platform=darwin --arch=arm64,x64 --out=uit --overwrite --extra-resource=../werk/web --ignore=^/uit --ignore=^/test"
+    "app": "electron-packager . DIXOS --platform=darwin --arch=arm64,x64 --out=uit --overwrite --extra-resource=../werk/web --ignore=^/uit --ignore=^/test --app-bundle-id=nl.dixak.dixos --usage-description.AppleEvents=\"DIXOS toont en bedient je muziek, en kan je Mac in slaap zetten of uitzetten.\""
   },
   "keywords": [],
   "author": "DIXAK",
