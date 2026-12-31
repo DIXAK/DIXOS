@@ -5,7 +5,7 @@
 Een eigen startscherm en dashboard voor Windows 11, in de stijl van een tv: grote tegels, bediening met muis,
 toetsenbord of controller, en op een tweede scherm een paneel met knoppen voor alles wat je vaak gebruikt.
 
-Versie 2.2. DIXOS is een persoonlijk project en is vooral op één pc getest.
+Versie 2.3. DIXOS is een persoonlijk project en is vooral op één pc getest.
 
 ## Wat het kan
 

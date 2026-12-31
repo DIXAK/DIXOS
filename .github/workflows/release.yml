@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 env:
-  VERSION: '2.2'
+  VERSION: '2.3'
 jobs:
   windows:
     runs-on: windows-latest
@@ -68,9 +68,8 @@ jobs:
         run: |
           if gh release view "v$VERSION" >/dev/null 2>&1; then echo "v$VERSION already exists"; exit 0; fi
           cat > notes.md <<'NOTES'
-          ## What's new
-          - The home screen and dashboard now speak **English** as well as Dutch.
-          - First preview of **DIXOS for macOS**.
+          ## Fixed
+          - The buttons at the top right of the home screen are centred again in English.
 
           | System | Download |
           | --- | --- |
