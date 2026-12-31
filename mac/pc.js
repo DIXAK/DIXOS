@@ -284,12 +284,14 @@ async function achtergrond(schermNr, breed, hoog) {
     p = nativeImage.createFromPath(bron);
   }
   const w = Math.max(2, Math.round(breed / 4)), h = Math.max(2, Math.round(hoog / 4));
-  let punten;
+  let punten, url = null;
   if (p && !p.isEmpty()) {
     const m = p.getSize(), s = Math.max(w / m.width, h / m.height);
     const g = p.resize({ width: Math.ceil(m.width * s), height: Math.ceil(m.height * s), quality: 'good' });
     const n = g.getSize();
     punten = g.crop({ x: (n.width - w) >> 1, y: (n.height - h) >> 1, width: w, height: h }).toBitmap();
+    // Het venster is niet doorzichtig: de achtergrond zelf gaat als plaatje mee
+    url = 'data:image/jpeg;base64,' + p.resize({ width: Math.min(m.width, Math.round(breed) * 2) }).toJPEG(88).toString('base64');
   }
   if (!punten || punten.length !== w * h * 4) { // geen leesbare foto: een rustig verloop
     punten = Buffer.alloc(w * h * 4);
@@ -297,7 +299,7 @@ async function achtergrond(schermNr, breed, hoog) {
       for (let x = 0; x < w; x++)
         punten.set([96 + 60 * x / w, 40 + 30 * y / h, 30 + 50 * (1 - x / w), 255], (y * w + x) * 4);
   }
-  return { w, h, punten: new Uint8Array(punten), sleutel: `${pad}|${w}x${h}`, palet: palet(punten) };
+  return { w, h, url, punten: new Uint8Array(punten), sleutel: `${pad}|${w}x${h}`, palet: palet(punten) };
 }
 
 function palet(b) {

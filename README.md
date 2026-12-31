@@ -1,26 +1,36 @@
-# DIXOS voor macOS
+# DIXOS for macOS
 
-Eigen startscherm en dashboard voor de Mac. Versie 0.1, een proefversie. De Windows-versie staat op de branch `windows`.
+**A console-style home screen and a glass dashboard for your Mac.** Early preview.
 
-## Werkt
+[Download](https://github.com/DIXAK/DIXOS/releases/latest) · [Windows version](https://github.com/DIXAK/DIXOS/tree/windows)
 
-Startscherm en paneel op een tweede scherm, programma's, Steam-games, mappen, weer, processor, geheugen, netwerk,
-schijven, Spotify en Muziek, AirDrop, geluidsinstellingen, WhatsApp, Revolut, Mullvad, starten bij inloggen.
-Cmd+Shift+D wisselt tussen DIXOS en je bureaublad.
+## Works
 
-## Alleen op Windows
+Home screen, dashboard on a second display, apps, Steam games, folders, weather, processor, memory, network, drives,
+Spotify and Music, AirDrop, sound settings, WhatsApp, Revolut, Mullvad and start at login.
+`Cmd+Shift+D` switches between DIXOS and your desktop. English and Dutch, following your system language.
 
-HDR, helderheid, Hue, Bluetooth, controllers, ronde vensters (de Mac heeft die zelf), schijven opschonen,
-delen via QR-code (op de Mac: AirDrop).
+## Windows only
 
-## Zelf bouwen
+HDR, brightness, Philips Hue, Bluetooth, controllers, drive clean-up and QR file sharing (use AirDrop). Mac-style
+window buttons are not needed: macOS has its own.
+
+## Install
+
+Download `DIXOS-mac-arm64.zip` (Apple silicon) or `DIXOS-mac-x64.zip` (Intel), unzip it and move `DIXOS.app` to
+Applications. The app is not signed by Apple. If macOS refuses to open it, run this in Terminal:
+
+```sh
+xattr -cr /Applications/DIXOS.app
+```
+
+## Build
 
 ```sh
 cd mac
 npm ci
-npm start      # proberen
+npm start      # try it
 npm run app    # DIXOS.app in mac/uit
 ```
 
-De app is niet door Apple ondertekend. Zegt macOS dat hij niet geopend kan worden: open Terminal en typ
-`xattr -cr /Applications/DIXOS.app`.
+The interface in `werk/web` is shared with the Windows version; `mac/` is the macOS host (Electron).

@@ -25,7 +25,7 @@ const path = require('path');
   await new Promise(r => setTimeout(r, 9000));
   // Sluit het welkomstscherm, zodat het startscherm zelf op de foto komt
   for (const p of a.windows())
-    if (p.url().includes('home')) await p.getByText('Beginnen', { exact: true }).click().catch(() => { });
+    if (p.url().includes('home')) await p.getByText(/^(Beginnen|Start)$/).click().catch(() => { });
   await new Promise(r => setTimeout(r, 2500));
   for (const p of a.windows()) {
     const naam = (p.url().includes('philips') ? 'paneel' : 'start') + (process.env.DIXOS_APP ? '-ingepakt' : '');
