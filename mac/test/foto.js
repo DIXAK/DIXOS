@@ -11,7 +11,7 @@ const path = require('path');
     executablePath: require('electron'),
     args: [path.join(__dirname, '..'), '--user-data-dir=' + gegevens, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
     env: { ...process.env, DIXOS_PROEF_PANEEL: process.env.DIXOS_PROEF_PANEEL || '1080x1920',
-      DIXOS_ACHTERGROND: process.env.DIXOS_ACHTERGROND || path.join(__dirname, '../../Inlogscherm/DIXOS-inlogscherm.png') }
+      DIXOS_ACHTERGROND: process.env.DIXOS_ACHTERGROND || '' }
   });
   const fouten = [];
   a.process().stdout.on('data', d => process.stdout.write('  app: ' + d));
