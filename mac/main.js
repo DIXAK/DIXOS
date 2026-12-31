@@ -118,6 +118,8 @@ async function beelden() {
     const a = await pc.achtergrond(n, b.width, b.height);
     if (v.isDestroyed() || v.sleutel === a.sleutel) continue;
     v.sleutel = a.sleutel;
+    v.achter = a.url;
+    post(v, { t: 'achter', url: a.url });
     post(v, { t: 'palet', ...a.palet });
     post(v, { t: 'beeld', w: a.w, h: a.h, punten: a.punten, duur: 700 });
   }
@@ -243,8 +245,9 @@ async function bericht(v, m) {
         mac: true,
         browser: '',
         randen: [0, 0, 0, 0],
-        achter: false,
-        win11: false
+        achter: v.achter || false,
+        win11: false,
+        taal: app.getLocale().startsWith('nl') ? 'nl' : 'en'
       });
       for (const x of laatste.values()) post(v, x);
       v.sleutel = null;

@@ -1,4 +1,5 @@
 // Dashboard op je tweede scherm, staand of liggend: zelfde glas, zelfde onderdelen, alles zelf in te delen.
+import { locale } from './taal.js';
 import { Veer, klem, glad, el, wek } from './motor.js';
 import { icoon } from './iconen.js';
 import { op, zeg } from './brug.js';
@@ -107,7 +108,7 @@ class Dash extends Scherm {
 
   klok() {
     const n = new Date(),
-      t = n.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }),
+      t = n.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }),
       a = staat.systeem ? staat.systeem.aan : 0;
     const m = Math.floor(a / 60),
       ac = staat.systeem && staat.systeem.accu,
@@ -127,7 +128,7 @@ class Dash extends Scherm {
     d.setUTCDate(d.getUTCDate() + 4 - dag);
     const week = Math.ceil(((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
     $('#p-klok').textContent = t;
-    $('#p-datum b').textContent = n.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('#p-datum b').textContent = n.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
     $('#p-datum span').textContent = 'week ' + week + (aan ? '  ·  ' + aan : '');
   }
 
