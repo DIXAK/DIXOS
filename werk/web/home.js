@@ -316,6 +316,10 @@ class Home extends Scherm {
     this.bs = er.join();
     this.bi = 0;
     h.innerHTML = '';
+    // Verandert een knop van breedte (andere taal, een titel, een plaatje dat laadt), dan schuift het glas mee
+    this.maten?.disconnect();
+    this.maten = new ResizeObserver(() => this.meetBoven());
+    this.maten.observe(h);
     this.boven =
       [
         ['weer', 'Weer', () => staat.weerGeen ? this.panelen.plaats() : this.naarBlok('weer')],
@@ -343,6 +347,7 @@ class Home extends Scherm {
           });
           e.addEventListener('click', f);
           h.append(e);
+          this.maten.observe(e);
           return b;
         });
     this.vulBoven();
