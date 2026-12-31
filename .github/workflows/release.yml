@@ -1,0 +1,83 @@
+# Builds DIXOS for Windows and macOS and publishes both as a release (once per version).
+name: Release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+env:
+  VERSION: '2.2'
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the WebView2 SDK
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2 -OutFile "$env:RUNNER_TEMP\wv2.zip"
+          Expand-Archive "$env:RUNNER_TEMP\wv2.zip" "$env:RUNNER_TEMP\wv2"
+          Copy-Item "$env:RUNNER_TEMP\wv2\lib\net462\Microsoft.Web.WebView2.Core.dll" werk
+          Copy-Item "$env:RUNNER_TEMP\wv2\runtimes\win-x64\native\WebView2Loader.dll" werk
+      - name: Build the installer
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File maken\maak.ps1
+      - name: Collect
+        shell: pwsh
+        run: Copy-Item "..\Voor andere computers\DIXOS-Setup.exe" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: DIXOS-Setup.exe
+  macos:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mac
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: macos
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Package and sign ad hoc
+        run: |
+          npm run app
+          for a in arm64 x64; do
+            codesign --force --deep --sign - "uit/DIXOS-darwin-$a/DIXOS.app"
+            ditto -c -k --keepParent "uit/DIXOS-darwin-$a/DIXOS.app" "uit/DIXOS-mac-$a.zip"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: mac/uit/*.zip
+  release:
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "v$VERSION already exists"; exit 0; fi
+          cat > notes.md <<'NOTES'
+          ## What's new
+          - The home screen and dashboard now speak **English** as well as Dutch.
+          - First preview of **DIXOS for macOS**.
+
+          | System | Download |
+          | --- | --- |
+          | Windows 11 | `DIXOS-Setup.exe` |
+          | Mac with Apple silicon (preview) | `DIXOS-mac-arm64.zip` |
+          | Mac with Intel (preview) | `DIXOS-mac-x64.zip` |
+
+          The builds are not code-signed. See the README for how to open them.
+          NOTES
+          gh release create "v$VERSION" DIXOS-Setup.exe DIXOS-mac-arm64.zip DIXOS-mac-x64.zip --target "$GITHUB_SHA" --title "DIXOS $VERSION" --notes-file notes.md --latest

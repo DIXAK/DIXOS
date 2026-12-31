@@ -7,6 +7,7 @@ import { oled, HDR_ZIN } from './editor.js';
 import { Panelen, meldKort } from './panelen.js';
 import { nieuwId } from './tegels.js';
 import './apparaten.js';
+import { zetTaal } from './taal.js';
 
 const app = (naam, doel, beeld) => ({ id: nieuwId(), soort: 'app', naam, doel, beeld });
 const map = (naam, doel) => ({ id: nieuwId(), soort: 'map', naam, doel });
@@ -329,6 +330,7 @@ export class Scherm {
 
   berichten() {
     op('begin', m => {
+      zetTaal(m.taal);
       const nieuw = !m.inst;
       staat.mappen = m.mappen || [];
       staat.autostart = !!m.autostart;
@@ -356,7 +358,7 @@ export class Scherm {
       this.rand = m.r;
       this.maat();
     });
-    op('achter', () => this.achter());
+    op('achter', m => this.achter(m.url));
     op('palet', m => {
       staat.palet = m;
       this.kleuren();

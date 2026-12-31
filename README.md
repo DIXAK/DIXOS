@@ -1,84 +1,101 @@
+<div align="center">
+
 # DIXOS
 
-[Nederlands](README.nl.md)
+**A console-style home screen and a glass dashboard for your desktop PC.**
 
-**Your Windows 11 PC, with a console-style home screen and a touch-friendly dashboard on your second monitor.**
+[![Release](https://img.shields.io/github/v/release/DIXAK/DIXOS?label=release)](https://github.com/DIXAK/DIXOS/releases/latest)
+[![Build](https://github.com/DIXAK/DIXOS/actions/workflows/release.yml/badge.svg)](https://github.com/DIXAK/DIXOS/actions/workflows/release.yml)
+![Windows 11](https://img.shields.io/badge/Windows-11-0078D4)
+![macOS preview](https://img.shields.io/badge/macOS-preview-999999)
+[![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-![The DIXOS home screen](docs/home.jpg)
+[Download](#download) · [Features](#features) · [How it is built](#how-it-is-built) · [Nederlands](README.nl.md)
 
-**[Download DIXOS 2.1](https://github.com/DIXAK/DIXOS/releases/latest)**
+<img src="docs/home.jpg" alt="The DIXOS home screen" width="900">
 
-The installer and first-start questionnaire are in English or Dutch; the home screen and dashboard are still in Dutch. DIXOS is a personal project and has mostly been tested on one PC.
+</div>
 
-## The home screen
+## Download
 
-Big tiles for your apps, Steam games and folders, readable from the couch. Use it with a mouse, a keyboard or an
-Xbox or PlayStation controller. One button takes you back to your normal desktop.
+| System | Download | Branch |
+| --- | --- | --- |
+| **Windows 11** (64-bit) | [`DIXOS-Setup.exe`](https://github.com/DIXAK/DIXOS/releases/latest/download/DIXOS-Setup.exe) | [`windows`](https://github.com/DIXAK/DIXOS/tree/windows) |
+| **macOS**, Apple silicon (preview) | [`DIXOS-mac-arm64.zip`](https://github.com/DIXAK/DIXOS/releases/latest/download/DIXOS-mac-arm64.zip) | [`macos`](https://github.com/DIXAK/DIXOS/tree/macos) |
+| **macOS**, Intel (preview) | [`DIXOS-mac-x64.zip`](https://github.com/DIXAK/DIXOS/releases/latest/download/DIXOS-mac-x64.zip) | [`macos`](https://github.com/DIXAK/DIXOS/tree/macos) |
 
-## The second-screen dashboard
+The builds are not code-signed.
 
-<img src="docs/panel.jpg" alt="The dashboard on a portrait monitor" width="360">
+- **Windows:** if you see "Windows protected your PC", click **More info**, then **Run anyway**.
+- **macOS:** unzip, move `DIXOS.app` to Applications and, if macOS refuses to open it, run
+  `xattr -cr /Applications/DIXOS.app` in Terminal.
 
-Weather, apps, sound, music, Bluetooth, brightness, system load and drives, all one click away.
+## Features
 
-- **Make it yours:** drag blocks around, make them bigger or smaller and add widgets (calendar, timer, note).
-- **Portrait or landscape:** rotate with one button, the layout follows.
+**Home screen.** Large tiles for apps, Steam games and folders, readable from the couch, controlled with mouse,
+keyboard or an Xbox or PlayStation controller.
 
-![The dashboard in landscape](docs/landscape.jpg)
+**Second-screen dashboard.** Weather, apps, sound, music, brightness, system load and drives. Drag blocks around,
+resize them and add widgets. Portrait or landscape.
 
-## DIXOLED: burn-in protection
+<div align="center">
+<img src="docs/panel.jpg" alt="The dashboard on a portrait monitor" width="320">
+<br><br>
+<img src="docs/landscape.jpg" alt="The dashboard in landscape" width="900">
+</div>
 
-<img src="docs/dixoled.jpg" alt="DIXOLED settings" width="520">
+**Display care (Windows).** HDR switch and calibration per monitor, and DIXOLED burn-in protection that dims the
+interface and shifts the picture now and then.
 
-Dims the interface, dims further when you are away and nudges the picture now and then.
+<div align="center"><img src="docs/dixoled.jpg" alt="DIXOLED settings" width="520"></div>
 
-## You decide what changes
+**You decide what changes (Windows).** A first-start questionnaire lets you choose what DIXOS may change.
 
-<img src="docs/setup.jpg" alt="The first-start questionnaire" width="420">
+<div align="center"><img src="docs/setup.jpg" alt="The first-start questionnaire" width="380"></div>
 
-On first start a short questionnaire lets you choose what DIXOS may and may not change in Windows.
+**Also:** Bluetooth, Philips Hue, file sharing with iPhone or Mac over your own Wi-Fi with a QR code, controlling a Mac
+through Moonlight and Sunshine, and Mac-style window buttons. English and Dutch.
 
-## Also included
+The macOS version is an early preview with a smaller feature set; see its [README](https://github.com/DIXAK/DIXOS/tree/macos#readme).
 
-- HDR switch and calibration per monitor. Brightness is locked, with a hint, while HDR is on.
-- A viewing-distance helper that suggests a Windows scaling setting.
-- Send files to and from your iPhone or Mac over your own Wi-Fi with a QR code.
-- Philips Hue lights.
-- View and control a Mac with the free apps Moonlight and Sunshine.
-- Mac-style window buttons, and optionally a top bar and dock through Seelen UI.
+<sub>Screenshots use sample data.</sub>
 
-## Install
+## How it is built
 
-1. Download `DIXOS-Setup.exe` from [Releases](https://github.com/DIXAK/DIXOS/releases/latest) and run it.
-2. Windows may say "Windows protected your PC". Click **More info**, then **Run anyway**. DIXOS is not code-signed.
-3. Answer the questionnaire.
+One web interface, two native hosts.
 
-You need Windows 11 (64-bit) with the Microsoft Edge WebView2 runtime, which Windows 11 already includes.
+| Part | Technology |
+| --- | --- |
+| Interface (`werk/web`) | HTML, CSS and ES modules with no build step or framework; custom WebGL glass renderer and spring animations |
+| Windows host (`werk/bron`) | C# 5, WinForms and WebView2; Win32 and WinRT APIs for audio, displays, HDR, Bluetooth and controllers |
+| macOS host (`macos` branch) | Electron with AppleScript and system tools |
+| Installer (`maken`) | A single self-contained setup program in C# and WPF |
+| Delivery | GitHub Actions builds both systems and publishes the release |
 
-## Privacy
+The interface and the host exchange small JSON messages (`werk/web/brug.js`), which is what makes a second platform
+possible without rewriting the screens.
 
-Settings, pairings and logins stay on your own PC. For the weather, only the place name you search and a rounded
-location are sent to Open-Meteo.
+## Build it yourself (Windows)
 
-## Build it yourself
-
-No extra compiler is needed: `csc.exe` from .NET Framework 4 is part of Windows. Put these two files from the
-[Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) NuGet package (a `.nupkg` is a zip)
-in the `werk` folder:
+`csc.exe` from .NET Framework 4 is part of Windows. Put these two files from the
+[Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2) NuGet package in the `werk` folder:
 
 - `lib\net462\Microsoft.Web.WebView2.Core.dll`
 - `runtimes\win-x64\native\WebView2Loader.dll`
 
-Then run:
-
 ```powershell
-.\werk\bron\bouw.cmd
+.\werk\bron\bouw.cmd    # the program
+.\maken\maak.cmd        # the installer
 ```
 
-The source is in `werk\bron` (C# 5, WinForms and WebView2) and `werk\web` (HTML, CSS and ES modules); the installer is
-in `maken`. More detail, including how to run a test copy, is in the [Dutch README](README.nl.md).
+## Privacy
+
+Settings, pairings and logins stay on your own computer. For the weather, only the place name you search and a rounded
+location are sent to Open-Meteo.
 
 ## License
 
 [MIT](LICENSE). Third-party parts (the Inter font and the WebView2 SDK) keep their own terms, see
-[maken/Licenties.txt](maken/Licenties.txt). App and game names and logos belong to their owners.
+[maken/Licenties.txt](maken/Licenties.txt). App and game names belong to their owners.
+
+DIXOS is a personal project, mostly tested on one PC.

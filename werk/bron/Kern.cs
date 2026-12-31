@@ -129,6 +129,9 @@ static class Programma
             if (a.Contains("--wizard"))
                 using (var w = Wizard.Maak()) w.ShowDialog();
             SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+            // Taal van de schermen: de keuze uit de vragenlijst, anders die van Windows
+            if (!Taal.Lees(Kern.Gegevens))
+                Taal.En = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "nl";
             var k = new Kern { Inlog = inlog };
             k.Begin();
             Application.Run();
@@ -648,6 +651,7 @@ class Kern
                     inst = Inst,
                     mappen = Progs.Mappen(),
                     autostart = Opstart.Aan,
+                    taal = Taal.En ? "en" : "nl",
                     pijl = Muispijl.Aan,
                     files = Programmas.Files != null,
                     browser = Programmas.Browser,

@@ -1,4 +1,5 @@
 // Alles rond zelf indelen: de knoppen rechtsboven, DIXOLED, kantelen, kijkafstand en de extra widgets.
+import { locale } from './taal.js';
 import { el, klem, veilig } from './motor.js';
 import { icoon } from './iconen.js';
 import { op, zeg } from './brug.js';
@@ -269,7 +270,7 @@ export class Kalender extends Blok {
     for (let i = 0; i < leeg; i++) vakjes.push('<span></span>');
     for (let d = 1; d <= dagen; d++) vakjes.push(`<span class="${d === nu.getDate() ? 'vandaag' : ''}">${d}</span>`);
     this.el.innerHTML =
-      `<div class="kop">${veilig(nu.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' }))}</div>`
+      `<div class="kop">${veilig(nu.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }))}</div>`
         + `<div class="k-raster">${vakjes.join('')}</div>`;
   }
 

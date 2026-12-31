@@ -1,4 +1,5 @@
 // Startscherm op je hoofdscherm: rijen zoals op een tv, met muis, toetsenbord en controller.
+import { locale } from './taal.js';
 import './extra.js';
 import { Veer, klem, meng, glad, el, veilig, wek } from './motor.js';
 import { icoon, knopTeken, weerIcoon } from './iconen.js';
@@ -25,7 +26,7 @@ const geleden = t => {
     ? d + ' dagen geleden gespeeld'
     : d < 60
     ? Math.round(d / 7) + ' weken geleden gespeeld'
-    : 'gespeeld in ' + new Date(t * 1000).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' });
+    : 'gespeeld in ' + new Date(t * 1000).toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
 };
 
 class Rij {
@@ -171,13 +172,13 @@ class Home extends Scherm {
 
   klok() {
     const n = new Date(),
-      t = n.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }),
+      t = n.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }),
       a = staat.systeem && staat.systeem.accu,
       ac = a ? '  ·  accu ' + a.p + '%' + (a.laadt ? ', laadt op' : '') : '';
-    if (this.kt === t + ac) return;
-    this.kt = t + ac;
+    if (this.kt === t + ac + locale()) return;
+    this.kt = t + ac + locale();
     $('#klok b').textContent = t;
-    $('#klok span').textContent = n.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })
+    $('#klok span').textContent = n.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })
       + ac;
   }
 
